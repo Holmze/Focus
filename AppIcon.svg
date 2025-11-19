@@ -1,0 +1,29 @@
+<svg width="1024" height="1024" viewBox="0 0 1024 1024" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <radialGradient id="a" cx="512" cy="512" r="512" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FF6B6B"/>
+      <stop offset="1" stop-color="#E74C3C"/>
+    </radialGradient>
+    <radialGradient id="b" cx="512" cy="512" r="384" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFD93D"/>
+      <stop offset="1" stop-color="#FFA726"/>
+    </radialGradient>
+    <filter id="c" x="0" y="0" width="1024" height="1024">
+      <feGaussianBlur in="SourceAlpha" stdDeviation="20"/>
+      <feOffset dx="0" dy="0" result="offsetblur"/>
+      <feFlood flood-color="#000" flood-opacity="0.3"/>
+      <feComposite in2="offsetblur" operator="in"/>
+      <feMerge>
+        <feMergeNode/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+  <circle cx="512" cy="512" r="512" fill="url(#a)"/>
+  <circle cx="512" cy="512" r="384" fill="url(#b)" filter="url(#c)"/>
+  <path d="M400 256h224v512H400z" fill="#FFF" opacity="0.9"/>
+  <path d="M512 256v512" stroke="#E74C3C" stroke-width="64" stroke-linecap="round"/>
+  <circle cx="512" cy="512" r="128" fill="#E74C3C"/>
+  <circle cx="512" cy="512" r="96" fill="#FFF"/>
+  <path d="M480 480h64v64h-64z" fill="#E74C3C"/>
+</svg>
