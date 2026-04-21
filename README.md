@@ -2,9 +2,9 @@
 
 一个简洁高效的macOS专注菜单栏计时器，基于番茄工作法原理，帮助提高工作效率。核心代码位于 `Sources/focus/focus.swift`。
 
-```
-本工具在AI coding IDE “TRAE” 的帮助下进行开发
-```
+``
+本工具在AI coding IDE “TRAE” 和 codex-5.4 的帮助下进行开发
+``
 
 ## 功能特性
 
@@ -57,12 +57,14 @@ chmod +x focus.app/Contents/MacOS/focus
 2. **打开界面**: 点击菜单栏中的计时器图标
 3. **开始计时**: 在 Focus 标签页点击 "Start" 按钮
 4. **暂停/重置**: 根据需要控制计时器
-5. **退出应用**: 点击界面右上角的 X 按钮
+5. **关闭窗口**: 点击界面右上角的 X 按钮
+6. **退出应用**: 在 Record 标签页点击 "Quit" 按钮
 
 ### 自定义设置
 
 - **工作时间**: 默认 25 分钟，可在 5-60 分钟之间调整
 - **休息时间**: 默认 5 分钟，可在 1-15 分钟之间调整
+- **记录存储**: 专注记录会保存在 `Application Support/focus/focus_sessions.json`
 
 ### 查看记录
 
@@ -74,7 +76,7 @@ chmod +x focus.app/Contents/MacOS/focus
 
 ## 项目结构
 
-```
+```markdown
 focus/
 ├── Sources/
 │   └── focus/
@@ -90,6 +92,15 @@ focus/
 - **Swift 5.9**: 主要开发语言
 - **SwiftUI**: 用户界面框架
 - **AppKit**: 菜单栏和 macOS 特定功能
+
+## feature todo
+
+- [ ] 增加自定义通知提醒
+- [ ] 支持多语言
+- [ ] 优化性能，减少内存占用
+- [ ] 增加设置选项，如自动启动、隐藏菜单栏图标等
+- [ ] 增加与其他应用和系统的联动，如专注模式、音乐播放等
+
 <!-- 
 ## 许可证
 

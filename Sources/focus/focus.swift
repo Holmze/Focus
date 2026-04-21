@@ -166,6 +166,10 @@ class AppDelegate: NSObject, NSApplicationDelegate {
             }
         }
     }
+    
+    func closePopover() {
+        appPopover?.performClose(nil)
+    }
 }
 
 // 专注会话模型
@@ -192,24 +196,10 @@ class PomodoroTimer: ObservableObject, @unchecked Sendable {
     init() {
         // 加载历史记录
         loadSessions()
-        
-        // 添加过去一周的示例数据（如果没有历史记录）
-        if sessions.isEmpty {
-            let calendar = Calendar.current
-            let today = calendar.startOfDay(for: Date())
-            let durations = [120, 60, 50, 140, 100, 0, 20] // 过去一周的专注时间：7天前到今天
-            for (index, duration) in durations.enumerated() {
-                let daysAgo = durations.count - 1 - index // 转换为从6天前到今天的顺序
-                if let date = calendar.date(byAdding: .day, value: -daysAgo, to: today) {
-                    let session = FocusSession(date: date, duration: duration)
-                    sessions.append(session)
-                }
-            }
-            saveSessions() // 保存示例数据到存储
-        }
     }
     
     func start() {
+        guard !isRunning, timer == nil, timeRemaining > 0 else { return }
         isRunning = true
         timer = Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { [weak self] _ in
             guard let self = self else { return }
@@ -268,17 +258,30 @@ class PomodoroTimer: ObservableObject, @unchecked Sendable {
 class FocusSessionStorage {
     private let filename = "focus_sessions.json"
     
-    private var documentsURL: URL {
-        let urls = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)
-        return urls[0]
+    private var appSupportDirectoryURL: URL {
+        let baseURL = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+        return baseURL.appendingPathComponent("focus", isDirectory: true)
     }
     
     private var fileURL: URL {
+        return appSupportDirectoryURL.appendingPathComponent(filename)
+    }
+    
+    private func ensureStorageDirectoryExists() throws {
+        try FileManager.default.createDirectory(
+            at: appSupportDirectoryURL,
+            withIntermediateDirectories: true
+        )
+    }
+    
+    private var legacyFileURL: URL {
+        let documentsURL = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
         return documentsURL.appendingPathComponent(filename)
     }
     
     func saveSessions(_ sessions: [FocusSession]) {
         do {
+            try ensureStorageDirectoryExists()
             let encoder = JSONEncoder()
             encoder.outputFormatting = .prettyPrinted
             let data = try encoder.encode(sessions)
@@ -294,6 +297,14 @@ class FocusSessionStorage {
                 let data = try Data(contentsOf: fileURL)
                 let decoder = JSONDecoder()
                 return try decoder.decode([FocusSession].self, from: data)
+            }
+            
+            if FileManager.default.fileExists(atPath: legacyFileURL.path) {
+                let data = try Data(contentsOf: legacyFileURL)
+                let decoder = JSONDecoder()
+                let sessions = try decoder.decode([FocusSession].self, from: data)
+                saveSessions(sessions)
+                return sessions
             }
         } catch {
             print("Failed to load sessions: \(error)")
@@ -394,7 +405,7 @@ struct ContentView: View {
         HStack {
             Spacer()
             Button(action: {
-                NSApplication.shared.terminate(self)
+                AppDelegate.shared?.closePopover()
             }) {
                 Image(systemName: "xmark.circle.fill")
                     .font(.title3)
@@ -402,6 +413,7 @@ struct ContentView: View {
             }
             .padding(15)
             .buttonStyle(.plain)
+            .help("Close")
         }
         .frame(maxHeight: .infinity, alignment: .top)
     }
@@ -564,30 +576,35 @@ struct HeatmapView: View {
         return VStack(spacing: 10) {
             // 顶部标题和控制栏
             HStack(alignment: .center, spacing: 0) {
-            Text("Focus Heatmap")
-                  .font(.title2)
+                Text("Focus Heatmap")
+                    .font(.title2)
                 
-            Spacer()
-        }
-        .overlay(
-            HStack(spacing: 5) {
-                Button(action: previousMonth) {
-                    Image(systemName: "chevron.left")
-                         .font(.caption)
+                Spacer()
+                
+                Button("Quit") {
+                    NSApplication.shared.terminate(nil)
                 }
-                .buttonStyle(.borderless)
+                .buttonStyle(.bordered)
+            }
+            .overlay(
+                HStack(spacing: 5) {
+                    Button(action: previousMonth) {
+                        Image(systemName: "chevron.left")
+                            .font(.caption)
+                    }
+                    .buttonStyle(.borderless)
                 
-                Text(monthLabel)
-                     .font(.headline)
+                    Text(monthLabel)
+                        .font(.headline)
                 
-                Button(action: nextMonth) {
-                    Image(systemName: "chevron.right")
-                         .font(.caption)
-                }
-                .buttonStyle(.borderless)
-            },
-            alignment: .center
-        )
+                    Button(action: nextMonth) {
+                        Image(systemName: "chevron.right")
+                            .font(.caption)
+                    }
+                    .buttonStyle(.borderless)
+                },
+                alignment: .center
+            )
             
             // 热力图网格
             VStack(alignment: .center, spacing: 8) {
